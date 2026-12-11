@@ -1,5 +1,6 @@
 import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
+import authorize from "../middleware/roleMiddleware.js";
 
 import {
   createTaskRequest,
@@ -15,6 +16,7 @@ const router = express.Router();
 router.post(
   "/",
   authMiddleware,
+  authorize("staff"),
   createTaskRequest
 );
 
@@ -23,6 +25,7 @@ router.post(
 router.get(
   "/my-requests",
   authMiddleware,
+  authorize("staff"),
   getMyTaskRequests
 );
 
@@ -31,6 +34,7 @@ router.get(
 router.get(
   "/",
   authMiddleware,
+  authorize("admin"),
   getAllTaskRequests
 );
 
@@ -39,6 +43,7 @@ router.get(
 router.put(
   "/:id",
   authMiddleware,
+  authorize("admin"),
   updateTaskRequest
 );
 

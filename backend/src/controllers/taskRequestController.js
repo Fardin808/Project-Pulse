@@ -142,7 +142,14 @@ const getMyTaskRequests = async (req, res) => {
 const getAllTaskRequests = async (req, res) => {
   try {
 
-    const requests = await TaskChangeRequest.find()
+    // Only requests for tasks this admin created
+    const ownTaskIds = await Task.find({
+      createdBy: req.user.id,
+    }).distinct("_id");
+
+    const requests = await TaskChangeRequest.find({
+      task: { $in: ownTaskIds },
+    })
       .populate(
         "staff",
         "name email"
@@ -216,6 +223,13 @@ const updateTaskRequest = async (req, res) => {
     if (!task) {
       return res.status(404).json({
         message: "Task associated with this request was not found",
+      });
+    }
+
+    // Only the admin who created the task can review its requests
+    if (String(task.createdBy) !== String(req.user.id)) {
+      return res.status(403).json({
+        message: "You can only review requests for your own tasks",
       });
     }
 
